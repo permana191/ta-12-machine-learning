@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TsunaGuard XGBoost — Prediksi Risiko Tsunami Global</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">TG</div>
+        <div>
+          <h2>TsunaGuard AI</h2>
+          <span>XGBoost Ensemble</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="overview">📊 Ringkasan & KPI</button>
+        <button class="nav-btn" data-tab="simulator">🔮 Simulator Prediksi</button>
+        <button class="nav-btn" data-tab="evaluation">📈 Evaluasi & Grafik</button>
+        <button class="nav-btn" data-tab="dataset">🗂️ Sampel Dataset</button>
+        <button class="nav-btn" data-tab="about">📘 Metodologi</button>
+      </nav>
+
+      <div class="student-card">
+        <strong>Sigit Miraj Permana</strong>
+        NIM: 301240037 • Kelas 5B<br/>
+        Teknik Informatika, UNIBBA<br/>
+        <span style="color:#64748B;">TA 12 / Modul 14 XGBoost</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="hero-banner">
+        <div>
+          <h1>Prediksi Risiko Tsunami Global dengan XGBoost</h1>
+          <p>Sistem klasifikasi berbasis <em>Ensemble Learning (Gradient Boosted Decision Trees)</em> untuk menilai potensi tsunami dari parameter seismik gempa bumi (Magnitudo, Kedalaman, Signifikansi, & Intensitas MMI).</p>
+        </div>
+        <div class="hero-badge">ROC-AUC: {{ "%.3f"|format(metrics.xgboost_tuned.roc_auc) }}</div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Akurasi XGBoost Tuned</div>
+            <div class="kpi-value">{{ "%.2f"|format(metrics.xgboost_tuned.accuracy * 100) }}%</div>
+            <div class="kpi-sub">Naik +3.8% vs Decision Tree</div>
+          </div>
+          <div class="kpi-card sky">
+            <div class="kpi-label">ROC-AUC Score</div>
+            <div class="kpi-value">{{ "%.3f"|format(metrics.xgboost_tuned.roc_auc) }}</div>
+            <div class="kpi-sub">Diskriminasi Kelas Sangat Baik</div>
+          </div>
+          <div class="kpi-card indigo">
+            <div class="kpi-label">Recall (Kelas Tsunami)</div>
+            <div class="kpi-value">{{ "%.2f"|format(metrics.xgboost_tuned.recall * 100) }}%</div>
+            <div class="kpi-sub">scale_pos_weight = {{ metrics.dataset_stats.scale_pos_weight }}</div>
+          </div>
+          <div class="kpi-card coral">
+            <div class="kpi-label">Total Kejadian Gempa</div>
+            <div class="kpi-value">{{ metrics.dataset_stats.total_records }}</div>
+            <div class="kpi-sub">Periode 2001–2022 (Kaggle)</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Distribusi Kelas Target</h3>
+            <p class="subtitle">Proporsi kejadian Non-Tsunami (61.1%) vs Berpotensi Tsunami (38.9%).</p>
+            <img src="/static/images/target_distribution.png" alt="Distribusi Target" class="chart-img" />
+          </div>
+          <div class="card">
+            <h3>Perbandingan Model</h3>
+            <p class="subtitle">Bukti keunggulan XGBoost dibanding model tunggal Decision Tree.</p>
+            <img src="/static/images/model_comparison.png" alt="Perbandingan Model" class="chart-img" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SIMULATOR -->
+      <section id="simulator" class="tab-panel">
+        <div class="card">
+          <h3>Simulator Peringatan Dini Tsunami</h3>
+          <p class="subtitle">Masukkan parameter seismik gempa bumi untuk memprediksi probabilitas tsunami secara real-time.</p>
+          <form id="predict-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Magnitudo (Richter)</label>
+                <input type="number" step="0.1" id="f_magnitude" value="7.4" required />
+              </div>
+              <div class="form-group">
+                <label>Kedalaman Hiposenter (km)</label>
+                <input type="number" step="0.1" id="f_depth" value="22.0" required />
+              </div>
+              <div class="form-group">
+                <label>Skor Signifikansi (sig)</label>
+                <input type="number" id="f_sig" value="1250" required />
+              </div>
+              <div class="form-group">
+                <label>Intensitas MMI (1–9)</label>
+                <input type="number" id="f_mmi" value="7" min="1" max="9" required />
+              </div>
+              <div class="form-group">
+                <label>Intensitas CDI (0–9)</label>
+                <input type="number" id="f_cdi" value="7" min="0" max="9" required />
+              </div>
+              <div class="form-group">
+                <label>Jumlah Stasiun (nst)</label>
+                <input type="number" id="f_nst" value="420" required />
+              </div>
+              <div class="form-group">
+                <label>Jarak Minimum Stasiun (dmin)</label>
+                <input type="number" step="0.1" id="f_dmin" value="1.1" required />
+              </div>
+              <div class="form-group">
+                <label>Azimuthal Gap (deg)</label>
+                <input type="number" step="0.1" id="f_gap" value="22.0" required />
+              </div>
+              <div class="form-group">
+                <label>Latitude</label>
+                <input type="number" step="0.01" id="f_latitude" value="-6.1" required />
+              </div>
+              <div class="form-group">
+                <label>Longitude</label>
+                <input type="number" step="0.01" id="f_longitude" value="105.4" required />
+              </div>
+              <div class="form-group">
+                <label>Level Peringatan PAGER</label>
+                <select id="f_alert">
+                  <option value="green">Green</option>
+                  <option value="yellow" selected>Yellow</option>
+                  <option value="orange">Orange</option>
+                  <option value="red">Red</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Analisis Risiko Tsunami</button>
+          </form>
+          <div id="result-box" class="result-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EVALUATION -->
+      <section id="evaluation" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Confusion Matrix</h3>
+            <p class="subtitle">Evaluasi prediksi pada 157 data uji (20% stratified split).</p>
+            <img src="/static/images/confusion_matrix.png" alt="Confusion Matrix" class="chart-img" />
+          </div>
+          <div class="card">
+            <h3>Kurva ROC-AUC</h3>
+            <p class="subtitle">Perbandingan kurva ROC antara Decision Tree, XGBoost Baseline, dan XGBoost Tuned.</p>
+            <img src="/static/images/roc_curve.png" alt="ROC Curve" class="chart-img" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Feature Importance</h3>
+            <p class="subtitle">Fitur paling dominan menurut kontribusi pemisahan pohon XGBoost.</p>
+            <img src="/static/images/feature_importance.png" alt="Feature Importance" class="chart-img" />
+          </div>
+          <div class="card">
+            <h3>Heatmap Korelasi</h3>
+            <p class="subtitle">Hubungan linear antar parameter seismik dengan risiko tsunami.</p>
+            <img src="/static/images/correlation_heatmap.png" alt="Heatmap Korelasi" class="chart-img" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DATASET -->
+      <section id="dataset" class="tab-panel">
+        <div class="card">
+          <h3>Sampel Data Seismik Global (25 Baris Pertama)</h3>
+          <p class="subtitle">Sumber: <a href="https://www.kaggle.com/datasets/ahmeduzaki/global-earthquake-tsunami-risk-assessment-dataset" target="_blank" style="color:#0D9488; font-weight:700;">Global Earthquake-Tsunami Risk Assessment Dataset (Kaggle)</a></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Magnitudo</th><th>Kedalaman</th><th>Sig</th><th>MMI</th><th>CDI</th><th>Alert</th><th>Waktu</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dataset-body">
+                <tr><td colspan="8" style="text-align:center; color:#64748B;">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ABOUT -->
+      <section id="about" class="tab-panel">
+        <div class="card">
+          <h3>Metodologi & Konfigurasi Eksperimen</h3>
+          <p class="subtitle">Seluruh eksperimen direproduksi menggunakan random seed deterministik <strong>301240037</strong>.</p>
+          <div style="line-height:1.8; font-size:14px; color:#334155;">
+            <p><strong>1. Sumber Dataset:</strong> Global Earthquake-Tsunami Risk Assessment Dataset (Kaggle), mencakup 782 kejadian gempa besar (2001–2022) dengan 13 fitur seismik & temporal.</p>
+            <p><strong>2. Preprocessing:</strong> Label encoding pada fitur kategorikal <code>alert</code> (green=0, yellow=1, orange=2, red=3) serta stratified train-test split 80% latih (625 baris) dan 20% uji (157 baris).</p>
+            <p><strong>3. Penanganan Ketidakseimbangan Kelas:</strong> Proporsi kelas adalah 61.1% non-tsunami dan 38.9% tsunami, ditangani dengan bobot <code>scale_pos_weight = {{ metrics.dataset_stats.scale_pos_weight }}</code>.</p>
+            <p><strong>4. Interpretabilitas Fitur:</strong> Tiga faktor paling berpengaruh adalah skor signifikansi (<code>sig</code>), kedalaman hiposenter (<code>depth</code>), dan magnitudo (<code>magnitude</code>), sejalan dengan hukum geofisika pembangkitan tsunami di zona subduksi dangkal.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

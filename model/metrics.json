@@ -1,0 +1,96 @@
+{
+  "decision_tree": {
+    "accuracy": 0.8726,
+    "precision": 0.806,
+    "recall": 0.8852,
+    "f1_score": 0.8438,
+    "roc_auc": 0.9053
+  },
+  "xgboost_baseline": {
+    "accuracy": 0.9108,
+    "precision": 0.8507,
+    "recall": 0.9344,
+    "f1_score": 0.8906,
+    "roc_auc": 0.9872
+  },
+  "xgboost_tuned": {
+    "accuracy": 0.9108,
+    "precision": 0.8615,
+    "recall": 0.918,
+    "f1_score": 0.8889,
+    "roc_auc": 0.9867
+  },
+  "dataset_stats": {
+    "total_records": 782,
+    "non_tsunami": 478,
+    "tsunami": 304,
+    "train_size": 625,
+    "test_size": 157,
+    "scale_pos_weight": 1.572,
+    "seed": 301240037
+  },
+  "confusion_matrix": [
+    [
+      87,
+      9
+    ],
+    [
+      5,
+      56
+    ]
+  ],
+  "feature_importance": [
+    {
+      "feature": "sig",
+      "importance": 0.6122
+    },
+    {
+      "feature": "depth",
+      "importance": 0.179
+    },
+    {
+      "feature": "magnitude",
+      "importance": 0.0523
+    },
+    {
+      "feature": "longitude",
+      "importance": 0.0401
+    },
+    {
+      "feature": "mmi",
+      "importance": 0.0282
+    },
+    {
+      "feature": "nst",
+      "importance": 0.0249
+    },
+    {
+      "feature": "gap",
+      "importance": 0.0168
+    },
+    {
+      "feature": "dmin",
+      "importance": 0.0164
+    },
+    {
+      "feature": "cdi",
+      "importance": 0.0133
+    },
+    {
+      "feature": "latitude",
+      "importance": 0.012
+    },
+    {
+      "feature": "Year",
+      "importance": 0.0018
+    },
+    {
+      "feature": "alert_encoded",
+      "importance": 0.0017
+    },
+    {
+      "feature": "Month",
+      "importance": 0.0013
+    }
+  ]
+}
